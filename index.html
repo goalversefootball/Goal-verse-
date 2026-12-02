@@ -32,4 +32,51 @@ $('editor').onsubmit = async function(e) {
     btn.disabled = false;
     btn.textContent = 'Save article';
   }
-};</script></body></html>
+};$('imageFile').addEventListener('change', async function() {
+  const file = this.files[0];
+  if (!file) return;
+
+  const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+  if (!allowed.includes(file.type)) {
+    $('adminStatus').textContent = 'Use JPG, PNG or WebP images.';
+    this.value = '';
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    $('adminStatus').textContent = 'Image must be under 5 MB.';
+    this.value = '';
+    return;
+  }
+
+  $('adminStatus').textContent = 'Uploading photo...';
+
+  try {
+    const ext = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp'
+    }[file.type];
+
+    const path = `${crypto.randomUUID()}.${ext}`;
+
+    const { error } = await db.storage
+      .from('article-images')
+      .upload(path, file, {
+        contentType: file.type,
+        upsert: false
+      });
+
+    if (error) throw error;
+
+    const { data } = db.storage
+      .from('article-images')
+      .getPublicUrl(path);
+
+    $('image').value = data.publicUrl;
+    $('adminStatus').textContent =
+      'Photo uploaded! Now save your article.';
+  } catch (error) {
+    $('adminStatus').textContent = 'Upload failed: ' + error.message;
+  }
+});</script></body></html>
