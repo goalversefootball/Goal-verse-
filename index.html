@@ -61,7 +61,7 @@ $('editor').onsubmit = async function(e) {
     const path = `${crypto.randomUUID()}.${ext}`;
 
     const { error } = await db.storage
-      .from('article-images')
+      .from('Article-images')
       .upload(path, file, {
         contentType: file.type,
         upsert: false
@@ -70,7 +70,7 @@ $('editor').onsubmit = async function(e) {
     if (error) throw error;
 
     const { data } = db.storage
-      .from('article-images')
+      .from('Article-images')
       .getPublicUrl(path);
 
     $('image').value = data.publicUrl;
